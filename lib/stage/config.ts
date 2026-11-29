@@ -11,7 +11,8 @@ export const StageConfigSchema = z.object({
   answer: z.object({ text: z.string(), file: z.string().startsWith("/audio/stage/"), note: z.string(), score: NwrScoreSchema }),
   steps: z.array(z.string()).length(4),
   beats: z.array(BeatSchema).min(2),
-  letterSubtitleKeys: z.array(z.array(z.string())),
+  compItem: z.object({ id: z.string(), target: z.string(), english: z.string() }),
+  parentLocale: z.enum(["de", "en", "tr", "ar", "uk"]),
   pulseSignals: z.array(z.string()),
   ui: z.record(z.string(), z.string()),
 });

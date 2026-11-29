@@ -5,14 +5,14 @@ import { useTranslations } from "next-intl";
 import { z } from "zod";
 import { AiResponseSchema, type AiState } from "@/components/child/ai-chip";
 import { EchoBat } from "@/components/child/echo-bat";
-import type { NwrItem, NwrScore } from "@/lib/content/schemas";
+import type { CompItem, NwrItem, NwrScore } from "@/lib/content/schemas";
 import { RouteSchema } from "@/lib/content/schemas";
 import { ClipRecorder } from "@/lib/audio/recorder";
 import type { Beat, StageConfig } from "@/lib/stage/config";
 import { activeDevice, beatAt, initialState, jumpToStep, keyAction, needsParentAnswers, next, prev, type StageState } from "@/lib/stage/machine";
 import type { StageProps } from "@/lib/stage/server";
 import { cn } from "@/lib/utils";
-import { ChildPreview, type ChildPhase } from "./child-preview";
+import { ChildPreview, type ChildPhase, type Game } from "./child-preview";
 import { DeviceFrame } from "./device-frame";
 import { Aborted, fitHeight, flash, frameDoc, holdResultPoll, muteFrame, sleep, waitFor } from "./frames";
 import { StageAudio } from "./stage-audio";
@@ -36,7 +36,7 @@ const StatusSchema = z.object({
 type Status = z.infer<typeof StatusSchema>;
 
 type Layer = "child" | "result0" | "result1" | "letter" | "doctor" | "dashboard";
-const LAYER: Record<string, Layer> = { ready: "child", "1a": "child", "1b": "child", "1c": "result0", "2a": "result0", "2b": "result0", "2c": "result0", "3a": "result1", "3b": "result1", "4a": "letter", "4b": "doctor", "4c": "dashboard" };
+const LAYER: Record<string, Layer> = { ready: "child", "1a": "child", "1b": "child", "1c": "child", "1d": "result0", "2a": "result0", "2b": "result0", "3a": "result1", "3b": "result1", "4a": "letter", "4b": "doctor", "4c": "dashboard" };
 type Ripple = { id: number; device: "tablet" | "phone"; x: number; y: number };
 
 async function api(action: string, method: "GET" | "POST" = "GET"): Promise<Status> {
@@ -45,9 +45,11 @@ async function api(action: string, method: "GET" | "POST" = "GET"): Promise<Stat
   return StatusSchema.parse(await res.json());
 }
 
-type Props = { config: StageConfig; props: StageProps; item: NwrItem; itemN: number; itemTotal: number };
+type GameItem<T> = { item: T; n: number; total: number };
+type Props = { config: StageConfig; props: StageProps; nwr: GameItem<NwrItem>; comp: GameItem<CompItem> };
 
-export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
+export function StageApp({ config, props: p, nwr, comp }: Props) {
+  const item = nwr.item;
   const beats = config.beats;
   const ui = config.ui;
   const incorrectLabel = useTranslations("screen")("incorrect");
@@ -66,6 +68,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
   const [run, setRun] = useState<{ token: string | null; resultId: string | null } | null>(null);
   // child preview
   const [childPhase, setChildPhase] = useState<ChildPhase>("intro");
+  const [game, setGame] = useState<Game>("nwr");
   const [speaking, setSpeaking] = useState(false);
   const [answering, setAnswering] = useState(false);
   const [ai, setAi] = useState<AiState>({ kind: "idle" });
@@ -98,7 +101,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
 
   // ---------- audio unlock (first key or click) ----------
   useEffect(() => {
-    audio.preload([p.audio.prompt, p.audio.answer, p.audio.question1]);
+    audio.preload([p.audio.prompt, p.audio.answer, p.audio.comp]);
     const unlock = () => {
       audio.unlock();
       setUnlocked(true);
@@ -166,11 +169,13 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
   const actions = useMemo<Record<string, (signal: AbortSignal) => Promise<void>>>(
     () => ({
       ready: async () => {
+        setGame("nwr");
         setChildPhase("intro");
         setAi({ kind: "idle" });
         setThanks(false);
       },
       "1a": async () => {
+        setGame("nwr");
         setChildPhase("item");
         setAi({ kind: "idle" });
         setThanks(false);
@@ -179,6 +184,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
         void audio.play(p.audio.prompt, 4000).finally(() => setSpeaking(false));
       },
       "1b": async (signal) => {
+        setGame("nwr");
         setChildPhase("item");
         setSpeaking(false);
         setAi({ kind: "idle" });
@@ -224,6 +230,20 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
         await sleep(750, signal);
       },
       "1c": async (signal) => {
+        // Picture game: Echo says the sentence, the child taps one of four pictures.
+        setGame("comp");
+        setChildPhase("item");
+        setAi({ kind: "idle" });
+        setThanks(false);
+        setAnswering(false);
+        // Fixed timing (the sentence is ~2.3 s): the tap never waits on audio.
+        void audio.play(p.audio.comp, 3500);
+        await sleep(2700, signal);
+        const tile = childRef.current?.querySelector(`[data-scene="${config.compItem.target}"]`);
+        if (tile) tapLocal(tile);
+        await sleep(800, signal);
+      },
+      "1d": async (signal) => {
         const d = frameDoc(frames.current.result0) ?? (await frameLoaded("result0", 1500, signal)).ownerDocument;
         d.defaultView?.scrollTo({ top: 0 });
         flash(d.querySelector('[data-testid="route-banner"]'), "stage-glow");
@@ -231,26 +251,14 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
         flash(d.querySelector(`[data-testid="signal-${config.pulseSignals[0]}"]`), "stage-pulse");
       },
       "2a": async (signal) => {
+        // The phone opens in the stage language; Start shows question 1 (no automatic read-aloud on stage).
         const d = (await frameLoaded("phone", 2000, signal)).ownerDocument;
-        const tr = await waitFor(() => d.querySelector(`[role="group"] button[lang="${p.parentLanguage}"]`), 1500, signal);
-        await sleep(500, signal);
-        tapFrame("phone", tr);
-        await waitFor(() => (d.documentElement.lang === p.parentLanguage ? d.querySelector('[data-testid="pc-start"]') : null), 1500, signal);
-      },
-      "2b": async (signal) => {
-        const d = (await frameLoaded("phone", 1000, signal)).ownerDocument;
-        if (d.documentElement.lang !== p.parentLanguage) {
-          const tr = d.querySelector(`[role="group"] button[lang="${p.parentLanguage}"]`);
-          if (tr) tapFrame("phone", tr);
-          await sleep(120, signal);
-        }
-        const start = await waitFor(() => d.querySelector('[data-testid="pc-start"]'), 1200, signal);
+        const start = await waitFor(() => d.querySelector('[data-testid="pc-start"]'), 1500, signal);
+        await sleep(700, signal);
         tapFrame("phone", start);
         await waitFor(() => d.querySelector(`[data-question="${p.answers[0].id}"]`), 1200, signal);
-        void audio.play(p.audio.question1, 6000);
       },
-      "2c": async (signal) => {
-        audio.stop();
+      "2b": async (signal) => {
         const d = (await frameLoaded("phone", 1000, signal)).ownerDocument;
         if (!d.querySelector('[data-testid="pc-thanks"]')) {
           const start = d.querySelector('[data-testid="pc-start"]');
@@ -312,7 +320,8 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
       setSkipped(null);
       if (!act) {
         // ← only changes the view; actions with side effects (taps, the submit) are not replayed.
-        if (b.id === "ready" || b.id === "1a") {
+        if (b.id === "ready" || b.id === "1a" || b.id === "1c") {
+          setGame(b.id === "1c" ? "comp" : "nwr");
           setChildPhase(b.id === "ready" ? "intro" : "item");
           setAi({ kind: "idle" });
           setThanks(false);
@@ -336,7 +345,8 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
           clearTimeout(timer);
           if (ctrl.signal.aborted) return;
           // Whatever happened, later steps need the parent answers in (API fallback).
-          if (b.id === "2c" || needsParentAnswers(b)) void ensureSubmitted().catch(() => setSkipped(b.id));
+          if (b.id === "2b" || needsParentAnswers(b)) void ensureSubmitted().catch(() => setSkipped(b.id));
+          if (b.id === "1c") setThanks(false);
           if (b.id === "1b") {
             setAnswering(false);
             setThanks(false);
@@ -355,6 +365,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
     setAfter(null);
     afterRef.current = null;
     loaded.current = {};
+    setGame("nwr");
     setChildPhase("intro");
     setAi({ kind: "idle" });
     setThanks(false);
@@ -452,7 +463,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
     { key: "result0", src: result0 ? `/results/${result0}` : null, onLoad: holdResultPoll },
     { key: "result1", src: after ? `/results/${after}` : null, onLoad: holdResultPoll },
     { key: "letter", src: after ? `/results/${after}/letter?lang=${p.parentLanguage}` : null },
-    { key: "doctor", src: after ? `/results/${after}/doctor` : null, onLoad: (f) => setTimeout(() => fitHeight(f, TABLET.h), 300) },
+    { key: "doctor", src: after ? `/results/${after}/doctor?lang=en` : null, onLoad: (f) => setTimeout(() => fitHeight(f, TABLET.h), 300) },
     { key: "dashboard", src: after ? "/dashboard" : null },
   ];
 
@@ -499,7 +510,7 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
         <div className="relative">
           <DeviceFrame ref={tabletRef} testId="stage-tablet" label={ui.tablet} width={TABLET.w} height={TABLET.h} bezel={TABLET.bezel} radius={TABLET.radius} scale={tabletScale} dim={device !== "tablet" && beat.id !== "ready"}>
             <div className={cn("absolute inset-0", layer === "child" ? "visible" : "invisible")}>
-              <ChildPreview ref={childRef} item={item} n={itemN} total={itemTotal} phase={childPhase} speaking={speaking} answering={answering} answerLabel={ui.childAnswer} ai={ai} thanks={thanks} onScore={() => (setThanks(true), setTimeout(() => setThanks(false), 700))} />
+              <ChildPreview ref={childRef} game={game} nwr={nwr} comp={comp} phase={childPhase} speaking={speaking} answering={answering} answerLabel={ui.childAnswer} ai={ai} thanks={thanks} onScore={() => (setThanks(true), setTimeout(() => setThanks(false), 700))} />
             </div>
             {tabletLayers.map(
               (l) =>
@@ -511,13 +522,6 @@ export function StageApp({ config, props: p, item, itemN, itemTotal }: Props) {
             )}
             <Ripples list={ripples} device="tablet" />
           </DeviceFrame>
-          {beat.id === "4a" && captions && (
-            <div className="pointer-events-none absolute inset-x-[6%] bottom-12 rounded-2xl bg-black/75 px-6 py-3 text-center text-[clamp(16px,1.5vw,28px)] leading-snug" data-testid="stage-subtitle">
-              {p.subtitle.map((line) => (
-                <p key={line}>{line}</p>
-              ))}
-            </div>
-          )}
         </div>
         <DeviceFrame ref={phoneRef} testId="stage-phone" label={ui.phone} width={PHONE.w} height={PHONE.h} bezel={PHONE.bezel} radius={PHONE.radius} scale={phoneScale} dim={device !== "phone"}>
           {token && !resetting ? <iframe key={token} {...frameProps("phone", `/p/${token}`)} /> : <div className="absolute inset-0 bg-indigo-50" />}

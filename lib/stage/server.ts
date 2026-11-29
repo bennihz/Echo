@@ -1,5 +1,5 @@
 import { audioManifest } from "@/lib/audio/manifest";
-import { get, letterAudioFileKey } from "@/lib/audio-scripts";
+import { letterAudioFileKey } from "@/lib/audio-scripts";
 import { items, questionnaire, seed } from "@/lib/content/load";
 import { RouteSchema } from "@/lib/content/schemas";
 import { db } from "@/lib/db";
@@ -15,29 +15,25 @@ const heroSeed = () => {
   return { firstName: c.firstName, scripted: c.parentCheck.scripted };
 };
 
-/** Static inputs for the stage page: audio URLs, scripted answers in question order, subtitle. */
+/** Static inputs for the stage page: audio URLs and the scripted answers in question order. */
 export function stageProps() {
   const hero = heroSeed();
   const item = items.nwr.find((i) => i.id === stageConfig.heroItem);
   if (!item) throw new Error(`stage.json heroItem ${stageConfig.heroItem} not in items.json`);
-  const lang = hero.scripted.language;
-  const msgs = loadMessages(lang === "de" || lang === "en" || lang === "tr" || lang === "ar" || lang === "uk" ? lang : "tr").messages;
-  const multi = letterAudioFileKey(msgs, "refer", true);
-  const letterAudio = [`/audio/${lang}/${multi}.mp3`, `/audio/${lang}/letter_refer.mp3`];
-  const en = loadMessages("en").messages;
-  const subtitle = stageConfig.letterSubtitleKeys.map((keys) => keys.map((k) => (get(en, k) ?? "").replace("{childName}", hero.firstName)).join(" "));
+  const comp = items.comp.find((i) => i.id === stageConfig.compItem.id);
+  if (!comp) throw new Error(`stage.json compItem ${stageConfig.compItem.id} not in items.json`);
+  const lang = stageConfig.parentLocale;
+  const multi = letterAudioFileKey(loadMessages(lang).messages, "refer", true);
   const answers = questionnaire.questions.map((q) => ({ id: q.id, option: hero.scripted.answers[q.id] })).filter((a): a is { id: string; option: string } => Boolean(a.option));
   return {
     heroName: hero.firstName,
-    item: { id: item.id, text: item.text },
     parentLanguage: lang,
     answers,
-    subtitle,
     audio: {
       prompt: `/audio/stimuli/nwr/${item.id}.mp3`,
       answer: stageConfig.answer.file,
-      question1: `/audio/${lang}/parent.${questionnaire.questions[0].id}.text.mp3`,
-      letterCandidates: letterAudio,
+      comp: `/audio/stimuli/comp/${comp.id}.mp3`,
+      letterCandidates: [`/audio/${lang}/${multi}.mp3`, `/audio/${lang}/letter_refer.mp3`],
     },
   };
 }
@@ -47,7 +43,7 @@ export type StageProps = ReturnType<typeof stageProps>;
 function audioCheck(p: StageProps) {
   const served = new Set(["stage", "stimuli", p.parentLanguage].flatMap((d) => audioManifest(d)));
   const letter = p.audio.letterCandidates.find((u) => served.has(u)) ?? null;
-  const missing = [p.audio.prompt, p.audio.answer, p.audio.question1].filter((u) => !served.has(u));
+  const missing = [p.audio.prompt, p.audio.answer, p.audio.comp].filter((u) => !served.has(u));
   if (!letter) missing.push(p.audio.letterCandidates[0]);
   return { letter, missing };
 }

@@ -13,11 +13,14 @@ export const dynamic = "force-dynamic";
 export default async function StagePage() {
   if (!isDemoMode()) notFound();
   const props = stageProps();
-  const scored = scoredItems(items.nwr);
-  const item = items.nwr.find((i) => i.id === stageConfig.heroItem)!;
+  const game = <T extends { id: string; practice?: boolean }>(list: T[], id: string) => {
+    const scored = scoredItems(list);
+    const item = list.find((i) => i.id === id)!;
+    return { item, n: scored.findIndex((i) => i.id === id) + 1, total: scored.length };
+  };
   return (
     <NextIntlClientProvider locale="en" messages={loadMessages("en").messages} timeZone="Europe/Berlin">
-      <StageApp config={stageConfig} props={props} item={item} itemN={scored.findIndex((i) => i.id === item.id) + 1} itemTotal={scored.length} />
+      <StageApp config={stageConfig} props={props} nwr={game(items.nwr, stageConfig.heroItem)} comp={game(items.comp, stageConfig.compItem.id)} />
     </NextIntlClientProvider>
   );
 }

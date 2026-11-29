@@ -4,6 +4,8 @@
 #   zsh scripts/record-nwr.sh nwr1          record a take, play it back, score it with /nwr
 #   zsh scripts/record-nwr.sh nwr1 keep     install the latest take as public/audio/stimuli/nwr/nwr1.mp3
 #   zsh scripts/record-nwr.sh mics          list microphones
+#   zsh scripts/record-nwr.sh answer        /stage: Emir's (wrong) answer, e.g. "tubiku" for "tunabiku"
+#   zsh scripts/record-nwr.sh answer keep   install it as public/audio/stage/answer-tubiku.mp3
 #
 # Env: MIC="<device name>" (default "MacBook Pro Microphone"), IN=<file> to use an existing recording
 # (e.g. a Voice Memo) instead of the microphone, SCORING_URL (default http://localhost:8000).
@@ -16,28 +18,43 @@ if [[ $id == mics ]]; then
   ffmpeg -hide_banner -f avfoundation -list_devices true -i "" 2>&1 | sed -n '/audio devices/,$p' | sed 's/.*\] //' | grep -v "^Error"
   exit 0
 fi
-[[ $id == nwr[0-8] ]] || { echo "usage: zsh scripts/record-nwr.sh nwr0..nwr8 [keep] | mics"; exit 1; }
-read word phones syll < <(python3 -c "
-import json
-i = {x['id']: x for x in json.load(open('$REPO/content/items.json'))['nwr']}['$id']
+[[ $id == nwr[0-8] || $id == answer ]] || { echo "usage: zsh scripts/record-nwr.sh nwr0..nwr8|answer [keep] | mics"; exit 1; }
+# For "answer" the take is scored against the stage item's target (it should come out "incorrect").
+read word phones syll dest < <(python3 -c "
+import json, re
+stage = json.load(open('$REPO/content/stage.json'))
+iid = stage['heroItem'] if '$id' == 'answer' else '$id'
+i = {x['id']: x for x in json.load(open('$REPO/content/items.json'))['nwr']}[iid]
 out, cur = [], ''
 for p in i['phones']:
     cur += p
     if p in 'aeiou': out.append(cur); cur = ''
-print(i['text'], ' '.join(i['phones']).replace(' ', '_'), '-'.join(out))")
+if '$id' == 'answer':
+    said = re.sub('[^a-z]', '', stage['answer']['text'].lower())
+    print(said, ' '.join(i['phones']).replace(' ', '_'), said, 'public' + stage['answer']['file'])
+else:
+    print(i['text'], ' '.join(i['phones']).replace(' ', '_'), '-'.join(out), 'public/audio/stimuli/nwr/$id.mp3')")
 phones=${phones//_/ }
 
 if [[ $2 == keep ]]; then
   [[ -f $TAKES/$id.mp3 ]] || { echo "no take for $id yet: run without 'keep' first"; exit 1; }
-  mkdir -p $REPO/public/audio/stimuli/nwr
-  cp $TAKES/$id.mp3 $REPO/public/audio/stimuli/nwr/$id.mp3
-  echo "installed $id ($word). After all nine: pnpm build, restart pnpm start."
+  mkdir -p ${REPO}/${dest:h}
+  cp $TAKES/$id.mp3 $REPO/$dest
+  # A human take replaces a TTS clip: drop its cache entry so scripts/tts.ts never overwrites it.
+  python3 -c "
+import json; f='$REPO/content/tts-cache.json'; c=json.load(open(f)); k='${dest#public/audio/}'.removesuffix('.mp3')
+if c['clips'].pop(k, None) is not None: open(f,'w').write(json.dumps(c, indent=2, ensure_ascii=False) + '\\n')"
+  echo "installed $id ($word) -> $dest. Then: pnpm build, restart pnpm start."
   exit 0
 fi
 
 if [[ -z $IN ]]; then
   mic=${MIC:-MacBook Pro Microphone}
-  echo "\n  Say:  ${(U)word}   ($syll)   even stress, ~4 syllables per second, falling tone\n  mic: $mic\n"
+  if [[ $id == answer ]]; then
+    echo "\n  Say like a 4-year-old:  ${(U)word}   (the middle syllable of the real word is missing)\n  mic: $mic\n"
+  else
+    echo "\n  Say:  ${(U)word}   ($syll)   even stress, ~4 syllables per second, falling tone\n  mic: $mic\n"
+  fi
   for n in 3 2 1; do print -n "$n… "; sleep 0.7; done
   echo "SPEAK"
   ffmpeg -v error -y -f avfoundation -i ":$mic" -t 2.5 -ac 1 -ar 44100 $TAKES/raw.wav || { echo "\nrecording failed: check the mic name (zsh scripts/record-nwr.sh mics) and the terminal's microphone permission"; exit 1; }

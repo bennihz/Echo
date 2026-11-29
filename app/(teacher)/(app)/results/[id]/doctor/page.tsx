@@ -6,8 +6,9 @@ import { DoctorSummary } from "@/components/print/doctor-summary";
 import { PrintButton } from "@/components/print/print-button";
 import { getResultView } from "@/lib/results";
 
-export default async function DoctorPage({ params }: { params: Promise<{ id: string }> }) {
-  const view = await getResultView((await params).id);
+export default async function DoctorPage({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> }) {
+  const [{ id }, { lang }] = await Promise.all([params, searchParams]);
+  const view = await getResultView(id);
   if (!view) notFound();
   const t = await getTranslations();
   return (
@@ -18,7 +19,8 @@ export default async function DoctorPage({ params }: { params: Promise<{ id: str
         </Link>
         <PrintButton label={t("doctor.savePdf")} />
       </div>
-      <DoctorSummary view={view} />
+      {/* German by default (FR-10); ?lang=en only for the pitch stage. */}
+      <DoctorSummary view={view} locale={lang === "en" ? "en" : "de"} />
     </div>
   );
 }

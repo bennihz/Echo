@@ -233,6 +233,7 @@ async function runStage(cache: TtsCache) {
   const spec = specFor("nwr", "de");
   const hash = hashOf(text, spec);
   const file = path.join(OUT, `${rel}.mp3`);
+  if (fs.existsSync(file) && !cache.clips[rel]) return console.log(`${rel}.mp3 is a human recording, not touched`);
   if (fs.existsSync(file) && cache.clips[rel]?.hash === hash && !force) return console.log(`${rel}.mp3 up to date`);
   const bad = privacyViolations([{ rel, text }]);
   if (bad.length) throw new Error(`Privacy check failed (NFR-4), nothing sent: ${bad.join("; ")}`);

@@ -9,8 +9,9 @@ const PARENT_ORDER = ["q1", "q2", "q3", "q5", "q6", "q4", "q7", "q9", "q8", "q10
  * plus a blank name line the parent fills in (FR-10.3). The only place the word
  * "Sprachentwicklungsstörung" may appear (CLAUDE.md rule 2); it uses the clinical rationales (D9).
  */
-export async function DoctorSummary({ view }: { view: ResultView }) {
-  const t = await getTranslations({ locale: "de" });
+/** `locale` defaults to German (the real use); English exists only for an international audience (/stage). */
+export async function DoctorSummary({ view, locale = "de" }: { view: ResultView; locale?: "de" | "en" }) {
+  const t = await getTranslations({ locale });
   const e = view.evaluation;
   const m = e.measures;
   const s = view.screening;
@@ -29,12 +30,12 @@ export async function DoctorSummary({ view }: { view: ResultView }) {
 
   const cell = "border border-slate-300 px-2 py-1 align-top";
   return (
-    <article lang="de" className="mx-auto grid w-full max-w-[210mm] gap-3 bg-white p-8 text-[12px] leading-snug shadow-sm print:max-w-none print:p-0 print:shadow-none" data-testid="doctor-summary">
+    <article lang={locale} className="mx-auto grid w-full max-w-[210mm] gap-3 bg-white p-8 text-[12px] leading-snug shadow-sm print:max-w-none print:p-0 print:shadow-none" data-testid="doctor-summary">
       <header className="border-b-2 border-slate-800 pb-2">
         <h1 className="text-[16px] font-bold">{t("doctor.header")}</h1>
         <p className="mt-1 text-slate-700">
           {t("doctor.kita")}: {view.kita.name}, {view.kita.city} · {t("doctor.group")}: {view.kita.group}
-          {view.teacherName && ` · ${t("doctor.teacher")}: ${view.teacherName}`} · {t("doctor.screeningDate")}: {formatDate(screenedAt, "de")} ·{" "}
+          {view.teacherName && ` · ${t("doctor.teacher")}: ${view.teacherName}`} · {t("doctor.screeningDate")}: {formatDate(screenedAt, locale)} ·{" "}
           {t("doctor.indicatorSet")}: {view.indicatorSetVersion}
         </p>
       </header>
@@ -43,7 +44,7 @@ export async function DoctorSummary({ view }: { view: ResultView }) {
         <div>
           <h2 className="mb-1 font-bold">{t("doctor.child")}</h2>
           <p>{t("doctor.firstName")}: {view.child.firstName}</p>
-          <p>{t("doctor.birthMonth")}: {formatYearMonth(view.child.birthMonth, "de")}</p>
+          <p>{t("doctor.birthMonth")}: {formatYearMonth(view.child.birthMonth, locale)}</p>
           <p>{t("doctor.ageAtScreening")}: {formatAge(m.ageMonths)}</p>
           <p className="mt-2">{t("doctor.nameLine")}</p>
         </div>
@@ -52,7 +53,7 @@ export async function DoctorSummary({ view }: { view: ResultView }) {
           <p>{t("doctor.homeLanguages")}: {langs}</p>
           <p>{t("doctor.strongest")}: {t.has(`lang.${view.child.strongestLanguage}`) ? t(`lang.${view.child.strongestLanguage}`) : view.child.strongestLanguage}</p>
           <p>
-            {t("doctor.germanSince")}: {formatYearMonth(view.child.germanExposureStart, "de")} ({t("doctor.germanMonths", { n: monthsBetween(view.child.germanExposureStart, screenedAt) })})
+            {t("doctor.germanSince")}: {formatYearMonth(view.child.germanExposureStart, locale)} ({t("doctor.germanMonths", { n: monthsBetween(view.child.germanExposureStart, screenedAt) })})
           </p>
           <p>{t("doctor.attendance")}: {t("doctor.attendanceValue", { group: view.kita.group })}</p>
         </div>

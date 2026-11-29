@@ -17,7 +17,7 @@ describe("stage step machine", () => {
       s = next(beats, s);
       seen.push(beatAt(beats, s).id);
     }
-    expect(seen).toEqual(["ready", "1a", "1b", "1c", "2a", "2b", "2c", "3a", "3b", "4a", "4b", "4c"]);
+    expect(seen).toEqual(["ready", "1a", "1b", "1c", "1d", "2a", "2b", "3a", "3b", "4a", "4b", "4c"]);
     expect(next(beats, s)).toEqual(s);
   });
 
@@ -33,7 +33,7 @@ describe("stage step machine", () => {
 
   it("parent answers are needed from step 3; step 2 runs on the phone", () => {
     expect(beats.filter(needsParentAnswers).map((b) => b.id)).toEqual(["3a", "3b", "4a", "4b", "4c"]);
-    expect(beats.filter((b) => activeDevice(b) === "phone").map((b) => b.id)).toEqual(["2a", "2b", "2c"]);
+    expect(beats.filter((b) => activeDevice(b) === "phone").map((b) => b.id)).toEqual(["2a", "2b"]);
   });
 
   it("maps the keys from the brief", () => {
