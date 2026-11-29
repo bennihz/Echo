@@ -214,6 +214,7 @@ function Flow(props: Props & { locale: ParentLocale | null; onLocale: (l: Parent
               setStage("questions");
             }}
             className="h-16 rounded-2xl bg-indigo-600 text-xl font-semibold text-white shadow hover:bg-indigo-700"
+            data-testid="pc-start"
           >
             {t("start")}
           </button>
@@ -259,6 +260,7 @@ function Flow(props: Props & { locale: ParentLocale | null; onLocale: (l: Parent
                 onClick={submit}
                 disabled={!allAnswered || stage === "submitting"}
                 className="h-14 flex-1 rounded-2xl bg-green-600 font-semibold text-white disabled:opacity-40"
+                data-testid="pc-submit"
               >
                 {stage === "submitting" ? t("sending") : t("submit")}
               </button>
@@ -270,7 +272,7 @@ function Flow(props: Props & { locale: ParentLocale | null; onLocale: (l: Parent
 
       {stage === "thanks" && (
         // FR-6.8: thank-you and two tips. The route is never shown here (CLAUDE.md rule 3).
-        <div className="flex flex-col gap-6 pt-6">
+        <div className="flex flex-col gap-6 pt-6" data-testid="pc-thanks">
           <EchoBat className="mx-auto size-28" />
           <h1 className="flex items-center gap-2 text-3xl font-semibold">
             <Heart className="size-7 text-rose-500" aria-hidden /> {t("thanksTitle")}

@@ -189,3 +189,20 @@
 @media (prefers-reduced-motion: reduce) {
   .echo-float, .echo-wing-left, .echo-wing-right, .echo-ring, .echo-pop, .echo-nod { animation: none !important; }
 }
+
+/* /stage: pulse a why-panel sign (applied inside the tablet iframe) and the tap ripple. */
+@keyframes stage-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+  50% { box-shadow: 0 0 0 10px rgba(239, 68, 68, 0.35); }
+}
+.stage-pulse { animation: stage-pulse 0.9s ease-in-out 3; }
+@keyframes stage-ripple {
+  from { transform: translate(-50%, -50%) scale(0.3); opacity: 0.9; }
+  to { transform: translate(-50%, -50%) scale(1.6); opacity: 0; }
+}
+.stage-ripple { animation: stage-ripple 0.55s ease-out forwards; }
+@keyframes stage-glow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: 0 0 0 8px rgba(251, 191, 36, 0.6); }
+}
+.stage-glow { animation: stage-glow 0.5s ease-in-out 2; }

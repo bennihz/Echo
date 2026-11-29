@@ -9,6 +9,7 @@
  *   pnpm content:tts --only=tr,ar     # subset of locales (stimuli count as de)
  *   pnpm content:tts --nwr            # also try the experimental nonword stimuli (validated by /nwr)
  *   pnpm content:tts --force          # regenerate clips this script made, even if unchanged
+ *   pnpm content:tts --stage          # only the /stage answer clip (content/stage.json answer.text)
  *
  * Env (.env.local): TTS_PROVIDER=elevenlabs|openai (default openai), ELEVENLABS_API_KEY (or
  * TTS_API_KEY), TTS_VOICE, TTS_MODEL, TTS_STIMULUS_MODEL, TTS_RESERVE (credits left untouched, default 300).
@@ -22,6 +23,7 @@ import tr from "../messages/tr.json";
 import ar from "../messages/ar.json";
 import uk from "../messages/uk.json";
 import seedJson from "../content/seed.json";
+import stageJson from "../content/stage.json";
 import { allAudioJobs, nwrJobs, type AudioJob } from "../lib/audio-scripts";
 import { generatedFirstNames } from "../lib/seed-data";
 import { TtsCacheSchema, type TtsCache, type TtsClip } from "../lib/audio/tts-cache";
@@ -33,6 +35,7 @@ const force = args.includes("--force");
 const dryRun = args.includes("--dry-run");
 const fit = args.includes("--fit");
 const withNwr = args.includes("--nwr");
+const stageOnly = args.includes("--stage");
 const only = args.find((a) => a.startsWith("--only="))?.slice(7).split(",") as Locale[] | undefined;
 const OUT = path.join(process.cwd(), "public", "audio");
 const CACHE_FILE = path.join(process.cwd(), "content", "tts-cache.json");
@@ -221,10 +224,29 @@ async function runNwr(cache: TtsCache, budget: { left: number; mult: (m: string)
   for (const r of rows) console.log("  " + r);
 }
 
+// ---------- /stage answer clip ----------
+
+/** A synthetic "child's answer" for the pitch stage: a generic nonword, no child data (NFR-4). */
+async function runStage(cache: TtsCache) {
+  const rel = stageJson.answer.file.replace(/^\/audio\//, "").replace(/\.mp3$/, "");
+  const text = stageJson.answer.text;
+  const spec = specFor("nwr", "de");
+  const hash = hashOf(text, spec);
+  const file = path.join(OUT, `${rel}.mp3`);
+  if (fs.existsSync(file) && cache.clips[rel]?.hash === hash && !force) return console.log(`${rel}.mp3 up to date`);
+  const bad = privacyViolations([{ rel, text }]);
+  if (bad.length) throw new Error(`Privacy check failed (NFR-4), nothing sent: ${bad.join("; ")}`);
+  writeAtomic(file, await synthesize(text, spec));
+  cache.clips[rel] = { hash, text, provider: spec.provider, model: spec.model, voice: spec.voice, chars: text.length, generatedAt: new Date().toISOString() };
+  saveCache(cache);
+  console.log(`wrote ${rel}.mp3 (${text.length} chars)`);
+}
+
 // ---------- main ----------
 
 async function main() {
   const cache = loadCache();
+  if (stageOnly) return runStage(cache);
   const { todo, upToDate, human } = plan(cache);
 
   const bad = privacyViolations(todo);

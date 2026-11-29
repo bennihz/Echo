@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "heroItem": "nwr6",
+  "answer": {
+    "text": "Tu-bi-ku.",
+    "file": "/audio/stage/answer-tubiku.mp3",
+    "note": "Synthetic answer clip (scripts/tts.ts --stage): the made-up word with the middle syllable dropped. The alignment below is what services/scoring/phones.py returns for it.",
+    "score": {
+      "target": ["t", "u", "n", "a", "b", "i", "k", "u"],
+      "recognized": ["t", "u", "b", "i", "k", "u"],
+      "recognizedRaw": ["t", "u", "b", "i", "k", "u"],
+      "alignment": [
+        { "op": "match", "target": "t", "recognized": "t" },
+        { "op": "match", "target": "u", "recognized": "u" },
+        { "op": "del", "target": "n" },
+        { "op": "del", "target": "a" },
+        { "op": "match", "target": "b", "recognized": "b" },
+        { "op": "match", "target": "i", "recognized": "i" },
+        { "op": "match", "target": "k", "recognized": "k" },
+        { "op": "match", "target": "u", "recognized": "u" }
+      ],
+      "ppc": 0.75,
+      "suggestedCorrect": false,
+      "latencyMs": 0
+    }
+  },
+  "steps": ["Play", "Ask", "Decide", "Act"],
+  "beats": [
+    { "id": "ready", "step": 1, "caption": "" },
+    { "id": "1a", "step": 1, "caption": "Emir, four, plays a made-up-word game on the kindergarten tablet." },
+    { "id": "1b", "step": 1, "caption": "Emir repeats it. Echo listens sound by sound; the teacher confirms.", "timeoutMs": 6000 },
+    { "id": "1c", "step": 1, "caption": "One warning sign: made-up words. One isn't enough, so Echo asks his parents." },
+    { "id": "2a", "step": 2, "caption": "His mum opens the link on her phone and picks Turkish.", "timeoutMs": 3000 },
+    { "id": "2b", "step": 2, "caption": "Every question is read aloud in her language." },
+    { "id": "2c", "step": 2, "caption": "Ten taps, then a thank-you. The phone never shows a result.", "timeoutMs": 8000 },
+    { "id": "3a", "step": 3, "caption": "Second sign: his first words came late, in Turkish too. Echo suggests a doctor.", "timeoutMs": 4000 },
+    { "id": "3b", "step": 3, "caption": "And it shows why: two signs, each with its value and threshold." },
+    { "id": "4a", "step": 4, "caption": "His mum gets a letter in Turkish, with audio.", "timeoutMs": 4000 },
+    { "id": "4b", "step": 4, "caption": "The pediatrician gets one page." },
+    { "id": "4c", "step": 4, "caption": "Play · Ask · Decide · Act: 10 minutes, every child." }
+  ],
+  "letterSubtitleKeys": [["letter.refer.harder"], ["letter.notDiagnosis", "letter.refer.specialist"]],
+  "pulseSignals": ["IND-NWR-LOW", "IND-HOME-LANG-DEV"],
+  "ui": {
+    "tablet": "Kindergarten tablet",
+    "phone": "Parent's phone",
+    "ready": "Ready",
+    "notReady": "Not ready – press R",
+    "resetting": "Resetting…",
+    "unlockSound": "Click once to enable sound",
+    "skipped": "skipped",
+    "micOn": "Live mic",
+    "childAnswer": "Child's answer",
+    "endTitle": "Play · Ask · Decide · Act",
+    "endSubtitle": "10 minutes, every child",
+    "endGroup": "Group of 26 children, all screened"
+  }
+}
