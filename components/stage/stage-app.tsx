@@ -82,10 +82,8 @@ export function StageApp({ config, props: p, nwr, comp }: Props) {
   const phoneRef = useRef<HTMLDivElement>(null);
   const childRef = useRef<HTMLDivElement>(null);
   const submitting = useRef<Promise<string> | null>(null);
-  const statusRef = useRef<Status | null>(null);
   const afterRef = useRef<string | null>(null);
   const rippleId = useRef(0);
-  statusRef.current = status;
   afterRef.current = after;
 
   // ---------- layout ----------
@@ -293,8 +291,8 @@ export function StageApp({ config, props: p, nwr, comp }: Props) {
       },
       "4a": async (signal) => {
         await ensureSubmitted();
+        // The letter is shown silently on stage (its own "Play audio" button stays on the page).
         await frameLoaded("letter", 3000, signal);
-        void audio.play(statusRef.current?.letterAudio ?? null, 3200);
       },
       "4b": async (signal) => {
         await ensureSubmitted();
@@ -395,11 +393,6 @@ export function StageApp({ config, props: p, nwr, comp }: Props) {
     window.addEventListener("pagehide", restore);
     return () => window.removeEventListener("pagehide", restore);
   }, [reset]);
-
-  // The letter clip is preloaded once the server said which candidate exists (no 404s).
-  useEffect(() => {
-    audio.preload([status?.letterAudio ?? null]);
-  }, [audio, status?.letterAudio]);
 
   // Ready chip: refresh every 4 s.
   useEffect(() => {

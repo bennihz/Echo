@@ -34,7 +34,7 @@ Everything on screen is English (teacher app, parent phone, letter, doctor summa
 | 2b | phone | The scripted answers are tapped one by one, then Submit; thank-you screen (no result on the phone) | "Ten short questions, then a thank-you. The phone never shows a result." |
 | 3a | tablet | The result updates to **Refer for assessment** | "Second sign: his first words came late, in his home language too. Two signs: Echo suggests a doctor…" |
 | 3b | tablet | Scroll to the why panel; both signs pulse | "…and shows why." |
-| 4a | tablet | The family letter in English; about 3 s of its audio | "His mum gets a letter she can read and listen to." |
+| 4a | tablet | The family letter in English (no audio on stage) | "His mum gets a letter she can read and listen to." |
 | 4b | tablet | One-page doctor summary (English for the stage via `?lang=en`; German is the default) | "The pediatrician gets one page." |
 | 4c | tablet | End card over the dashboard (now Refer 2, Re-check 1, no parent check pending: compare with the opening) | "Play, Ask, Decide, Act: ten minutes, every child." |
 

@@ -44,7 +44,6 @@ function audioCheck(p: StageProps) {
   const served = new Set(["stage", "stimuli", p.parentLanguage].flatMap((d) => audioManifest(d)));
   const letter = p.audio.letterCandidates.find((u) => served.has(u)) ?? null;
   const missing = [p.audio.prompt, p.audio.answer, p.audio.comp].filter((u) => !served.has(u));
-  if (!letter) missing.push(p.audio.letterCandidates[0]);
   return { letter, missing };
 }
 
