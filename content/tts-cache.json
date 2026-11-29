@@ -1666,15 +1666,6 @@
       "chars": 72,
       "generatedAt": "2026-11-28T22:22:42.879Z"
     },
-    "stage/answer-tubiku": {
-      "hash": "bba2f066f5007539",
-      "text": "Tu-bi-ku.",
-      "provider": "elevenlabs",
-      "model": "eleven_multilingual_v2",
-      "voice": "EXAVITQu4vr4xnSDxMaL",
-      "chars": 9,
-      "generatedAt": "2026-11-29T09:09:18.829Z"
-    },
     "stimuli/comp/c0": {
       "hash": "1a3b57d5aa03f470",
       "text": "Zeig mir den Apfel.",
@@ -1683,15 +1674,6 @@
       "voice": "EXAVITQu4vr4xnSDxMaL",
       "chars": 19,
       "generatedAt": "2026-11-28T22:19:48.627Z"
-    },
-    "stimuli/comp/c1": {
-      "hash": "c9bb79fc17740940",
-      "text": "Die Katze ist unter dem Stuhl.",
-      "provider": "elevenlabs",
-      "model": "eleven_multilingual_v2",
-      "voice": "EXAVITQu4vr4xnSDxMaL",
-      "chars": 30,
-      "generatedAt": "2026-11-28T22:19:48.875Z"
     },
     "stimuli/comp/c2": {
       "hash": "e57868ac96fc151d",
