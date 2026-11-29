@@ -28,6 +28,14 @@
 7. iPad: open the tunnel URL → *Sabine K.* → dashboard. Laptop tab 2: `docs/demo/backup-demo.webm`.
 8. Between rehearsals: `/demo` → **Reset**. It also restores indicator set v1.0 and Lena's due follow-up.
 
+## Stage mode, 60 seconds before the pitch (`docs/demo/STAGE.md`)
+- [ ] `pnpm start` running (no scoring service needed). Logged in as Sabine K. in Chrome.
+- [ ] `http://localhost:3000/stage` open on the projector screen, **F** for fullscreen, click once (the sound chip disappears).
+- [ ] Top right says **Ready** (green). If not: **R**.
+- [ ] Volume up; quick test: Space plays "tunabiku", then **R** to go back to the start.
+- [ ] `docs/demo/stage-demo.mp4` open in a second tab as the fallback.
+- [ ] Afterwards, before a live jury try-out: `/demo` → untick "Zwischengespeicherte KI-Vorschläge erzwingen" (live AI back on).
+
 ## If X fails
 | Symptom | Do this |
 | --- | --- |
