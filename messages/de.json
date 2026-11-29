@@ -5,6 +5,7 @@
   },
   "common": {
     "appName": "Echo",
+    "hostedBadge": "Demo – fiktive Daten",
     "tagline": "Sprachscreening für jedes Kind",
     "disclaimer": "Screening-Prototyp – keine Diagnose. Schwellenwerte nicht validiert.",
     "intendedUse": "Echo hilft Kita-Fachkräften, Sprachbeobachtungen zu dokumentieren und zu entscheiden, ob sie den Eltern einen Besuch bei der Kinderärztin oder dem Kinderarzt empfehlen. Echo stellt keine Diagnosen.",

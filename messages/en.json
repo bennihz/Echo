@@ -5,6 +5,7 @@
   },
   "common": {
     "appName": "Echo",
+    "hostedBadge": "Demo – fictional data",
     "tagline": "Language screening for every child",
     "disclaimer": "Screening prototype – not a diagnosis. Thresholds not validated.",
     "intendedUse": "Echo helps Kita teachers document language observations and decide whether to recommend that parents see their pediatrician. Echo does not diagnose.",

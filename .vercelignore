@@ -1,0 +1,15 @@
+# Hosted demo: only what the web app needs.
+services/
+tmp/
+docs/demo/*.webm
+docs/demo/*.mp4
+node_modules/
+.next/
+.next-build/
+prisma/*.db
+prisma/*.db-journal
+*.db
+.env*
+!.env.example
+**/__pycache__/
+**/.venv/

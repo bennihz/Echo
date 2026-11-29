@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   devIndicators: false,
   // Lets a production build run next to the dev server (NEXT_DIST_DIR=.next-build pnpm build).
   distDir: process.env.NEXT_DIST_DIR ?? ".next",
+  // Hosted demo (Vercel builds set VERCEL=1): functions list the audio files from disk
+  // (lib/audio/manifest.ts), so they must be bundled with them.
+  ...(process.env.VERCEL ? { outputFileTracingIncludes: { "/**": ["./public/audio/**/*.mp3"] } } : {}),
 };
 
 export default withNextIntl(nextConfig);
