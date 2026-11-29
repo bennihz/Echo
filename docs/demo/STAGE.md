@@ -21,11 +21,11 @@
 | M | Live microphone in beat 1b instead of the recorded answer (off by default; with cached scoring the chip then shows "AI not available") |
 
 ## Beats and narration
-Everything on screen is English (teacher app, parent phone, letter, doctor summary). Each Space starts the next beat; target total under 55 s (the recorded run is 44 s).
+Everything on screen is English (teacher app, parent phone, letter, doctor summary). Each Space starts the next beat; target total under 55 s (the recorded run is 48 s including 3 s on the dashboard).
 
 | Beat | Device | What happens | Narration |
 | --- | --- | --- | --- |
-| ready | tablet | Child game, start screen | "This is Emir, four. He plays three short games on the kindergarten tablet." |
+| ready | tablet | The group dashboard (26 children, each with a status chip: on track, needs more German, re-check, refer; Emir is "Re-check, provisional, parent check pending") | "This is the teacher's view of one Kita group: every child gets a clear status and a next step. Let's look at Emir, four. He plays three short games on the kindergarten tablet." |
 | 1a | tablet | Made-up-word game, item "tunabiku": Echo says the word (`public/audio/stimuli/nwr/nwr6.mp3`) | "Echo says a made-up word…" |
 | 1b | tablet | Emir's answer plays (`public/audio/stage/answer-tubiku.mp3`); the enlarged sound-by-sound alignment opens; "Incorrect" glows and is tapped; "Thank you!" | "…Emir repeats it, Echo listens sound by sound, and the teacher confirms." |
 | 1c | tablet | Picture game: Echo says "Die Katze ist unter dem Stuhl" (caption gives the English); Emir taps one of four pictures; "Thank you!" | "In the picture game he hears a sentence and taps the matching picture." |
@@ -36,7 +36,7 @@ Everything on screen is English (teacher app, parent phone, letter, doctor summa
 | 3b | tablet | Scroll to the why panel; both signs pulse | "…and shows why." |
 | 4a | tablet | The family letter in English; about 3 s of its audio | "His mum gets a letter she can read and listen to." |
 | 4b | tablet | One-page doctor summary (English for the stage via `?lang=en`; German is the default) | "The pediatrician gets one page." |
-| 4c | tablet | End card over the dashboard | "Play, Ask, Decide, Act: ten minutes, every child." |
+| 4c | tablet | End card over the dashboard (now Refer 2, Re-check 1, no parent check pending: compare with the opening) | "Play, Ask, Decide, Act: ten minutes, every child." |
 
 What is real and what is staged:
 - **Real:** every page, Emir's seeded data, the parent-check submit (same API as a real parent, so the engine runs), the route change, the why panel, the letter and the doctor summary.
@@ -52,7 +52,7 @@ What is real and what is staged:
 - **A beat hangs or fails:** it is skipped after 2 s (longer for 1b, 1c, 2b, 3a and 4a); a small "skipped" shows top right and Space keeps going. If the phone UI cannot be driven in 2b, the stage submits the same scripted answers through `heroSubmitScripted`, so steps 3 and 4 still show the real refer result.
 - **Anything looks wrong:** press R, then 1 (or the number of the step you were on).
 - **No sound:** click once on the page; the yellow "Click once to enable sound" chip must be gone. The beats never wait for audio.
-- **Laptop or browser trouble:** play `docs/demo/stage-demo.mp4` (44 s, muted) and narrate over it.
+- **Laptop or browser trouble:** play `docs/demo/stage-demo.mp4` (48 s, muted) and narrate over it.
 - **After the stage:** cached scoring stays on until the server restarts. For a live jury try-out with real AI, untick "Force cached AI suggestions" ("Zwischengespeicherte KI-Vorschläge erzwingen") on `/demo` first. The teacher UI is set to English for the stage; the previous language comes back when you leave `/stage`.
 
 ## Known limits

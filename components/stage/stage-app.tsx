@@ -35,8 +35,8 @@ const StatusSchema = z.object({
 });
 type Status = z.infer<typeof StatusSchema>;
 
-type Layer = "child" | "result0" | "result1" | "letter" | "doctor" | "dashboard";
-const LAYER: Record<string, Layer> = { ready: "child", "1a": "child", "1b": "child", "1c": "child", "1d": "result0", "2a": "result0", "2b": "result0", "3a": "result1", "3b": "result1", "4a": "letter", "4b": "doctor", "4c": "dashboard" };
+type Layer = "child" | "dashboard0" | "result0" | "result1" | "letter" | "doctor" | "dashboard";
+const LAYER: Record<string, Layer> = { ready: "dashboard0", "1a": "child", "1b": "child", "1c": "child", "1d": "result0", "2a": "result0", "2b": "result0", "3a": "result1", "3b": "result1", "4a": "letter", "4b": "doctor", "4c": "dashboard" };
 type Ripple = { id: number; device: "tablet" | "phone"; x: number; y: number };
 
 async function api(action: string, method: "GET" | "POST" = "GET"): Promise<Status> {
@@ -460,6 +460,8 @@ export function StageApp({ config, props: p, nwr, comp }: Props) {
     className: "pointer-events-none absolute inset-0 h-full w-full border-0 bg-white",
   });
   const tabletLayers: Array<{ key: Layer; src: string | null; onLoad?: (f: HTMLIFrameElement) => void }> = [
+    // The group overview opens the stage; loaded at reset, before the parent answers come in.
+    { key: "dashboard0", src: result0 ? "/dashboard" : null },
     { key: "result0", src: result0 ? `/results/${result0}` : null, onLoad: holdResultPoll },
     { key: "result1", src: after ? `/results/${after}` : null, onLoad: holdResultPoll },
     { key: "letter", src: after ? `/results/${after}/letter?lang=${p.parentLanguage}` : null },
